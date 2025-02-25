@@ -1015,8 +1015,14 @@ int process_maclist_timeout(void *arg)
         } else {
             filtermode  = 0;
         }
-        if (wifi_setApMacAddressControlMode(kick->vap_index, filtermode) != RETURN_OK) {
-            wifi_util_error_print(WIFI_CTRL, "%s:%d: wifi_setApMacAddressControlMode failed vap_index %d", __func__, __LINE__);
+#ifdef NL80211_ACL
+        if (wifi_hal_setApMacAddressControlMode(kick->vap_index, filtermode) != RETURN_OK)
+#else
+        if (wifi_setApMacAddressControlMode(kick->vap_index, filtermode) != RETURN_OK)
+#endif // NL80211_ACL
+        {
+            wifi_util_error_print(WIFI_CTRL,
+                "%s:%d: wifi_setApMacAddressControlMode failed vap_index %d", __func__, __LINE__);
         }
         rdk_vap_info->kick_device_config_change = FALSE;
     }
